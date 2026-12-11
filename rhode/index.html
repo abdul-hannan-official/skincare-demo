@@ -35,6 +35,20 @@ header{position:sticky;top:0;z-index:50;background:rgba(245,242,238,.88);backdro
 .pill-btn{background:var(--panel);border:0;border-radius:999px;padding:0 20px;font-size:14px;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
 .pill-btn:hover{background:var(--panel2)}
 .cart-count{background:var(--dark);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+.menu-btn{display:none;background:var(--panel);border:0;border-radius:999px;padding:0 20px;font-size:14px;color:var(--ink);align-items:center;gap:8px;justify-self:start}
+.menu-btn:hover{background:var(--panel2)}
+.menu-btn .bars{display:inline-flex;flex-direction:column;gap:4px}
+.menu-btn .bars i{display:block;width:16px;height:1.5px;background:var(--ink);transition:.25s}
+.menu-btn[aria-expanded="true"] .bars i:first-child{transform:translateY(2.75px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] .bars i:last-child{transform:translateY(-2.75px) rotate(-45deg)}
+.mobile-menu{display:none;border-top:1px solid var(--line);padding:10px 0 22px}
+.mobile-menu.open{display:block;animation:menuIn .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.mobile-menu a{display:flex;justify-content:space-between;align-items:center;padding:16px 4px;font-size:26px;font-weight:500;letter-spacing:-.03em;text-transform:lowercase;border-bottom:1px solid var(--line)}
+.mobile-menu a:last-child{border-bottom:0}
+.mobile-menu a span{font-size:15px;color:var(--muted)}
+.mobile-menu a.wa-link{font-size:16px;color:var(--muted);letter-spacing:-.01em;padding-top:20px}
+section[id]{scroll-margin-top:84px}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--dark);color:#fff;border:1px solid var(--dark);border-radius:999px;padding:15px 32px;font-size:15px;transition:.2s}
@@ -228,12 +242,15 @@ footer.site a:hover{color:#fff}
   .foot-grid{grid-template-columns:1fr 1fr}
   .hero-meta{display:none}
 }
+@media(max-width:860px){
+  .links{display:none}
+  .menu-btn{display:inline-flex}
+  .actions a.pill-btn{display:none}
+}
 @media(max-width:680px){
   .wrap{padding:0 18px}
-  .links{display:none}
-  .nav{grid-template-columns:auto 1fr}
+  .nav{grid-template-columns:1fr auto 1fr}
   .logo{font-size:26px}
-  .actions a.pill-btn{display:none}
   .hero{margin:6px 12px 0;min-height:72vh;border-radius:20px}
   .hero-copy{padding:32px 24px}
   .hero p{font-size:16px}
@@ -272,6 +289,7 @@ footer.site a:hover{color:#fff}
 
 <header>
   <div class="wrap nav">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span class="bars"><i></i><i></i></span>menu</button>
     <nav class="links" aria-label="Main">
       <a href="#shop">shop</a><a href="#kits">kits</a><a href="#routine">routine</a><a href="#reviews">reviews</a>
     </nav>
@@ -281,6 +299,13 @@ footer.site a:hover{color:#fff}
       <button class="pill-btn" id="cartBtn" aria-label="Open shopping bag">bag <span class="cart-count" id="cartCount">0</span></button>
     </div>
   </div>
+  <nav class="wrap mobile-menu" id="mobileMenu" aria-label="Menu">
+    <a href="#shop">shop <span>3 essentials</span></a>
+    <a href="#kits">kits <span>save up to Rs. 998</span></a>
+    <a href="#routine">routine <span>3 steps</span></a>
+    <a href="#reviews">reviews <span>4.9 ★</span></a>
+    <a class="wa-link" href="https://wa.me/923001234567?text=Assalamualaikum!%20I%20want%20to%20know%20more%20about%20aurelle%20skincare." target="_blank" rel="noopener">order on whatsapp →</a>
+  </nav>
 </header>
 
 <main>
@@ -629,12 +654,20 @@ function toast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
 }
 
+var menuBtn = document.getElementById("menuBtn"), mobileMenu = document.getElementById("mobileMenu");
+function closeMenu(){ mobileMenu.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); menuBtn.setAttribute("aria-label","Open menu"); }
+menuBtn.onclick = function(){
+  var open = mobileMenu.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+};
+mobileMenu.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", closeMenu); });
 document.getElementById("cartBtn").onclick = openCart;
 document.getElementById("closeDrawer").onclick = closeCart;
 document.getElementById("closeModal").onclick = closeModal;
 document.getElementById("overlay").onclick = function(){ closeCart(); closeModal(); };
 document.getElementById("modal").addEventListener("click", function(e){ if(e.target===this) closeModal(); });
-document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ closeCart(); closeModal(); } });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ closeCart(); closeModal(); closeMenu(); } });
 
 document.getElementById("codToggle").onclick = function(){
   document.getElementById("codForm").classList.toggle("show");
